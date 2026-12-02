@@ -32,6 +32,8 @@ button.lab{border:0;margin:0;background:transparent;font:inherit;color:inherit;c
 button.lab:hover .txt{color:var(--ac)}
 button.lab:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .badge{flex:0 0 auto;min-width:20px;font:600 10.5px/1 'IBM Plex Mono',ui-monospace,monospace;color:var(--ac)}
+button.badge{border:0;margin:0;padding:0;background:transparent;cursor:pointer;text-align:left}
+button.badge:hover{text-decoration:underline}
 .txt{flex:1;min-width:0;font:500 12.5px/1.2 Inter,system-ui,sans-serif;color:#1F232A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txt.empty{color:#6B7280;font-style:italic;font-weight:400}
 .inp{flex:1;min-width:0;height:28px;border:0;border-bottom:1.5px solid var(--ac);border-radius:0;background:transparent;font:500 12.5px/1 Inter,system-ui,sans-serif;color:#16181D;padding:0 4px;outline:none}
@@ -165,7 +167,7 @@ code.k{font:500 11.5px/1 'IBM Plex Mono',ui-monospace,monospace;background:#EEF0
 </sc-if>
 <sc-if value="{{ s.editing }}" hint-placeholder-val="{{ false }}">
 <div class="lab" style="position: absolute; {{ s.labStyle }}" title="{{ s.tip }}">
-<span class="badge">{{ s.code }}</span>
+<button class="badge" aria-label="{{ s.badgeAria }}" onClick="{{ s.onBadge }}">{{ s.code }}</button>
 <input class="inp" type="text" value="{{ s.text }}" placeholder="{{ s.ph }}" aria-label="{{ s.aria }}" onChange="{{ s.onText }}" onFocus="{{ s.onFocus }}">
 <sc-if value="{{ s.canDelete }}" hint-placeholder-val="{{ true }}">
 <button class="del" aria-label="{{ s.delAria }}" title="Remove" onClick="{{ s.onDelete }}">
@@ -2329,6 +2331,11 @@ class Component extends DCLogic {
         openAria: 'Edit ' + sec.title + ', ' + code + ': ' + (blank ? 'untitled' : it.text),
         onText: (e) => { const v = e.target.value; this.applyModel((md) => Component.withAutoText(md, x.i, it.id, v), 'text:' + x.i + ':' + x.j); },
         onFocus: () => { if (!s.sel || s.sel.sec !== x.i || s.sel.j !== x.j) this.setState({ sel: { sec: x.i, j: x.j }, slugDraft: null }); },
+        badgeAria: 'Show details for ' + code,
+        onBadge: () => {
+          if (!s.detailsOpen) Component.setUrlParam('details', '1');
+          this.setState({ detailsOpen: true, sel: { sec: x.i, j: x.j }, slugDraft: null });
+        },
         onDelete: () => this.applyModel((md) => Component.withRemoved(md, x.i, it.id), null),
         onOpen: () => this.focusOn(x.i)
       };
